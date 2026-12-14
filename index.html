@@ -2,86 +2,83 @@
 <html lang="en" data-theme="dark">
 <head>
 <script>
-  /* Set the theme before first paint so there's no flash. Saved choice
-     wins; otherwise follow the OS preference; default dark. */
+  /* Set the theme before first paint so there's no flash. Like the
+     Winnow site's toggle there are three choices: follow the system
+     (the default), light, or dark. The saved choice wins. */
   (function () {
-    try {
-      var saved = localStorage.getItem('theme');
-      var t = saved || (window.matchMedia
-        && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-      document.documentElement.setAttribute('data-theme', t);
-    } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    var pref = 'auto';
+    try { pref = localStorage.getItem('theme') || 'auto'; } catch (e) {}
+    var t = pref;
+    if (pref !== 'light' && pref !== 'dark') {
+      pref = 'auto';
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-theme-pref', pref);
   })();
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JACSON.TECH</title>
 <meta name="description" content="Jacson Ott — Digital Forensics & Incident Response Consultant at Palo Alto Networks Unit 42.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ---------- Tokens ----------
-     Harvest theme, ported from Winnow (static/style.css). Two modes,
-     switched by data-theme on <html> and remembered in localStorage.
-     Non-color tokens live in :root; the palette lives in the theme
-     blocks so a switch is a single attribute flip. */
+     The look of winnow.jacson.tech (Winnow's docs/site/assets/site.css,
+     on Material for MkDocs): gold on neutral greys in dark, gold on
+     parchment in light, no web fonts. The header, the banner and the
+     footer are Winnow's dark panel in both schemes, as on that site.
+     Where a value is Winnow's, the comment names the token it copies. */
   :root {
-    --serif: 'Instrument Serif', 'Times New Roman', serif;
-    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    --max: 1280px;
+    /* No web fonts, like Winnow: the reader's own UI and monospace faces
+       (Material's stacks with font: false). */
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: SFMono-Regular, Consolas, Menlo, "Liberation Mono", monospace;
+    --max: 1220px;
+
+    /* The brand ground, the same in both schemes. */
+    --brand-bg: #1d1d1d;            /* dark --panel-2 */
+    --brand-bg-2: #161616;          /* dark --panel */
+    --brand-line: #2a2a2a;          /* dark --line */
+    --brand-edge: #383838;
+    --brand-fg: #e3dfd2;
+    --brand-title: #f1ede2;
+    --brand-text: #c4c4c4;
+    --brand-gold: #cfa057;          /* dark --accent */
+    --brand-gold-hi: #e3b46a;
+    --foot-bg: #111111;             /* dark --ink */
+    --foot-bg-2: #0c0c0c;
   }
 
-  /* Harvest / dark — green-cast near-black with a bronze/gold accent
-     (the loading-screen palette, not a brown one). */
-  html[data-theme="dark"] {
-    /* Warm-neutral charcoal — the green cast Winnow uses (to keep gold
-       from going muddy in a dense grid) reads as a tint on this sparse
-       page, so the neutrals are neutralised to a hair-warm grey while the
-       bronze accent is unchanged. */
-    --bg: #0b0b0c;
-    --bg-2: #0f0f10;
-    --panel: #131314;
-    --panel-2: #1b1b1c;
-    --border: #343439;
-    --border-soft: #242426;
-    --text: #d3d1cc;
-    --text-muted: #86827b;
-    --text-dim: #575550;
-    --accent: #d9a441;
-    --accent-2: #e6b45a;
-    --accent-soft: rgba(217, 164, 65, 0.12);
-    --warm: #cac7c0;
-    --good: #a9c48f;
-    --topbar-bg: rgba(11, 11, 12, 0.72);
-    --atmos-1: rgba(217, 164, 65, 0.08);
-    --atmos-2: rgba(230, 180, 90, 0.045);
-    --grain-opacity: 0.35;
-    --grain-blend: overlay;
-  }
-
-  /* Harvest / light — papery cream, ink foreground, a deeper bronze
-     accent (Winnow's "threshing floor" light mode). */
+  /* Light: Material's default scheme on Harvest's parchment. */
   html[data-theme="light"] {
-    --bg: #faf6ea;
-    --bg-2: #f5efdf;
-    --panel: #fffdf5;
-    --panel-2: #f2ecdb;
-    --border: #cec2a5;
-    --border-soft: #e0d7c0;
-    --text: #2e2920;
-    --text-muted: #7e766a;
-    --text-dim: #b6ab93;
-    --accent: #b07a1f;
-    --accent-2: #8f6314;
-    --accent-soft: rgba(176, 122, 31, 0.12);
-    --warm: #4a4436;
-    --good: #4f6b2a;
-    --topbar-bg: rgba(250, 246, 234, 0.75);
-    --atmos-1: rgba(176, 122, 31, 0.06);
-    --atmos-2: rgba(176, 122, 31, 0.03);
-    --grain-opacity: 0.5;
-    --grain-blend: multiply;
+    --bg: #fdfbf4;                  /* light --panel */
+    --panel: #efeade;               /* light --panel-2 */
+    --text: rgba(0, 0, 0, 0.87);
+    --text-muted: rgba(0, 0, 0, 0.54);
+    --text-dim: rgba(0, 0, 0, 0.32);
+    --line: rgba(0, 0, 0, 0.07);
+    --line-strong: rgba(0, 0, 0, 0.14);
+    --accent: #946b28;              /* light --accent */
+    --link: #8a6420;                /* --accent-dim: 4.5:1 on parchment */
+    --accent-soft: rgba(148, 107, 40, 0.10);
+    --mark: #f0e9d6;                /* light --sel */
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.05), 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Dark: Material's slate with the hue taken out, as Winnow does. */
+  html[data-theme="dark"] {
+    --bg: #161616;                  /* dark --panel */
+    --panel: #1d1d1d;               /* dark --panel-2 */
+    --text: hsla(0, 0%, 90%, 0.82);
+    --text-muted: hsla(0, 0%, 90%, 0.56);
+    --text-dim: hsla(0, 0%, 90%, 0.32);
+    --line: hsla(0, 0%, 90%, 0.12);
+    --line-strong: hsla(0, 0%, 90%, 0.2);
+    --accent: #cfa057;              /* dark --accent */
+    --link: #cfa057;
+    --accent-soft: rgba(207, 160, 87, 0.10);
+    --mark: rgba(207, 160, 87, 0.25);
+    --shadow: 0 4px 10px rgba(0, 0, 0, 0.25), 0 0 1px rgba(0, 0, 0, 0.4);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -91,8 +88,8 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: var(--mono);
-    font-size: 14px;
+    font-family: var(--sans);
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -100,298 +97,270 @@
     overflow-x: hidden;
   }
 
-  ::selection { background: var(--accent); color: var(--bg); }
+  ::selection { background: var(--mark); }
 
-  a { color: inherit; text-decoration: none; }
+  a { color: var(--link); text-decoration: none; transition: color 125ms; }
   a:hover { color: var(--accent); }
 
-  /* ---------- Grain & Atmosphere ---------- */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 100;
-    opacity: var(--grain-opacity, 0.35);
-    mix-blend-mode: var(--grain-blend, overlay);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  .wrap {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
   }
 
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 99;
-    background:
-      radial-gradient(1200px 600px at 80% -10%, var(--atmos-1), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, var(--atmos-2), transparent 60%);
-  }
-
-  /* ---------- Crosshair Registration Marks ---------- */
-  .reg {
-    position: fixed;
-    width: 18px;
-    height: 18px;
-    z-index: 50;
-    pointer-events: none;
-    color: var(--text-dim);
-  }
-  .reg::before, .reg::after {
-    content: "";
-    position: absolute;
-    background: currentColor;
-  }
-  .reg::before { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
-  .reg::after { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
-  .reg.tl { top: 16px; left: 16px; }
-  .reg.tr { top: 16px; right: 16px; }
-  .reg.bl { bottom: 16px; left: 16px; }
-  .reg.br { bottom: 16px; right: 16px; }
-
-  /* ---------- Top Status Bar ---------- */
+  /* ---------- Header ----------
+     Material's header: a dark bar, the title in bold, the controls on
+     the right. */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 40;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    background: var(--topbar-bg);
-    border-bottom: 1px solid var(--border-soft);
+    background: var(--brand-bg);
+    color: var(--brand-fg);
+    box-shadow: 0 0 .2rem rgba(0, 0, 0, .1), 0 .2rem .4rem rgba(0, 0, 0, .2);
   }
   .topbar-inner {
     max-width: var(--max);
     margin: 0 auto;
-    padding: 10px 48px;
+    padding: 0 40px;
+    height: 48px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-muted);
+    gap: 24px;
   }
   .topbar .left, .topbar .right {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     align-items: center;
   }
-  .topbar .center { color: var(--text-dim); }
+  .topbar .title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--brand-fg);
+  }
   .topbar .dot {
     display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
-    margin-right: 8px;
-    animation: pulse 2.4s ease-in-out infinite;
-    vertical-align: middle;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--brand-gold);
+    margin-right: 12px;
+    vertical-align: 2px;
   }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
+  .topbar .center {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(227, 223, 210, 0.55);
   }
-  .clock { color: var(--warm); }
+  .clock {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: rgba(227, 223, 210, 0.7);
+  }
 
-  /* Theme toggle — sits in the top status bar, styled like its labels. */
+  /* Theme toggle — Material's palette button: one icon, three states. */
   .theme-toggle {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
     background: none;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 4px 10px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--brand-fg);
     cursor: pointer;
-    transition: color 0.25s ease, border-color 0.25s ease;
+    transition: color 125ms, background-color 125ms;
   }
-  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
-  .theme-toggle .tt-icon {
-    width: 9px; height: 9px; border-radius: 50%;
-    /* A waxing bronze disc — filled in dark, ringed in light. */
-    background: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-  html[data-theme="light"] .theme-toggle .tt-icon { background: transparent; }
+  .theme-toggle:hover { color: var(--brand-gold-hi); background: rgba(255, 255, 255, 0.06); }
+  .theme-toggle svg { width: 24px; height: 24px; fill: currentColor; display: none; }
+  html[data-theme-pref="auto"] .theme-toggle .tt-auto,
+  html[data-theme-pref="light"] .theme-toggle .tt-light,
+  html[data-theme-pref="dark"] .theme-toggle .tt-dark { display: block; }
 
-  /* ---------- Container ---------- */
-  .wrap {
-    max-width: var(--max);
-    margin: 0 auto;
-    padding: 0 48px;
-    position: relative;
-  }
-
-  /* ---------- Hero ---------- */
+  /* ---------- Hero ----------
+     Winnow's front-page banner: Harvest dark in both schemes, a gold
+     glow in the top corner. */
   .hero {
-    padding: 80px 0 64px;
-    position: relative;
+    background:
+      radial-gradient(60rem 28rem at 85% -10%, rgba(207, 160, 87, 0.15), transparent 60%),
+      linear-gradient(180deg, var(--brand-bg) 0%, var(--brand-bg-2) 100%);
+    border-bottom: 1px solid var(--brand-line);
+    color: var(--brand-text);
+    overflow: hidden;
   }
+  .hero .wrap { padding-top: 40px; padding-bottom: 64px; }
 
   .hero-meta {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 0;
-    margin-bottom: 48px;
+    border-bottom: 1px solid var(--brand-line);
+    padding: 0 0 18px;
+    margin-bottom: 56px;
+    font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--text-muted);
   }
   .hero-meta div span {
     display: block;
-    color: var(--text-dim);
+    color: rgba(196, 196, 196, 0.55);
     font-size: 10px;
     margin-bottom: 4px;
   }
   .hero-meta div strong {
-    color: var(--warm);
-    font-weight: 500;
+    color: var(--brand-fg);
+    font-weight: 400;
   }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 80px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
   }
 
   .hero-name {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(72px, 11.5vw, 184px);
-    line-height: 0.88;
+    font-weight: 700;
+    font-size: clamp(48px, 6.4vw, 76px);
+    line-height: 1.05;
     letter-spacing: -0.02em;
-    margin: 0 0 24px;
-    color: var(--text);
+    margin: 0;
+    color: var(--brand-title);
   }
-  .hero-name .ampersand {
-    color: var(--accent);
-  }
+  .hero-name .ampersand { color: var(--brand-gold); }
 
+  /* The splash's tagline: mono, widely tracked, uppercase. */
   .hero-title {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 14px;
-    margin-bottom: 28px;
+    gap: 0 12px;
+    margin: 18px 0 28px;
+    font-family: var(--mono);
     font-size: 13px;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
-    color: var(--warm);
+    color: var(--brand-text);
+    opacity: 0.9;
   }
-  .hero-title::before {
-    content: "▸";
-    color: var(--accent);
-  }
-  .hero-title .role { font-weight: 500; }
-  .hero-title .at { color: var(--text-dim); }
-  .hero-title .org { color: var(--text-muted); }
+  .hero-title .role { color: var(--brand-fg); }
+  .hero-title .at { color: var(--brand-gold); }
 
   .hero-bio {
-    font-family: var(--serif);
-    font-size: clamp(20px, 1.9vw, 26px);
-    line-height: 1.45;
-    color: var(--warm);
-    max-width: 56ch;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--brand-text);
+    max-width: 52ch;
     margin: 0;
-    font-weight: 400;
   }
-  .hero-bio em { color: var(--accent); font-style: italic; }
+  .hero-bio em { color: var(--brand-gold); font-style: normal; }
 
-  /* Right column — case file panel */
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  /* Winnow's .md-button, spelled out as on its banner. */
+  .button {
+    display: inline-block;
+    padding: .55em 1.6em;
+    color: var(--brand-fg);
+    border: 2px solid #4d4d4d;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: color 125ms, background-color 125ms, border-color 125ms;
+  }
+  .button:hover, .button:focus-visible {
+    color: #111111;
+    background-color: var(--brand-gold-hi);
+    border-color: var(--brand-gold-hi);
+  }
+  .button.primary {
+    color: #111111;
+    background-color: var(--brand-gold);
+    border-color: var(--brand-gold);
+  }
+
+  /* Right column — the profile panel, framed like Winnow's screenshot. */
   .case-file {
-    border: 1px solid var(--border);
-    background:
-      linear-gradient(180deg, var(--panel-2), var(--panel));
-    padding: 24px;
-    position: relative;
-    font-size: 11px;
-  }
-  .case-file::before {
-    content: "";
-    position: absolute;
-    top: -1px; left: -1px;
-    width: 14px; height: 14px;
-    border-top: 2px solid var(--accent);
-    border-left: 2px solid var(--accent);
-  }
-  .case-file::after {
-    content: "";
-    position: absolute;
-    bottom: -1px; right: -1px;
-    width: 14px; height: 14px;
-    border-bottom: 2px solid var(--accent);
-    border-right: 2px solid var(--accent);
+    border: 1px solid var(--brand-edge);
+    border-radius: 6px;
+    background: var(--brand-bg);
+    box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.25);
+    padding: 20px 24px 12px;
+    color: var(--brand-text);
   }
   .case-file-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
     padding-bottom: 14px;
-    border-bottom: 1px dashed var(--border);
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--brand-line);
+    font-family: var(--mono);
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    font-size: 10px;
   }
-  .case-file-header .id { color: var(--accent); font-weight: 600; }
+  .case-file-header .id { color: var(--brand-gold); }
   .case-file-header .status {
-    color: var(--good);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
-  }
-  .case-file-header .status::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    background: var(--good);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--good);
+    padding: 1px 7px;
+    border: 1px solid var(--brand-gold);
+    border-radius: 3px;
+    color: var(--brand-gold);
+    font-size: 10px;
   }
 
   .case-file-row {
     display: grid;
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 96px 1fr;
     gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border-soft);
-    font-size: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--brand-line);
+    font-size: 14px;
   }
   .case-file-row:last-child { border-bottom: none; }
   .case-file-row .k {
-    color: var(--text-dim);
+    font-family: var(--mono);
+    color: rgba(196, 196, 196, 0.55);
     text-transform: uppercase;
     font-size: 10px;
-    letter-spacing: 0.1em;
-    padding-top: 2px;
+    letter-spacing: 0.14em;
+    padding-top: 3px;
   }
-  .case-file-row .v { color: var(--warm); }
-  .case-file-row .v a:hover { color: var(--accent); }
+  .case-file-row .v { color: var(--brand-fg); }
+  .case-file-row .v a { color: var(--brand-gold); }
+  .case-file-row .v a:hover { color: var(--brand-gold-hi); }
 
-  /* ---------- Section Headers ---------- */
+  /* ---------- Sections ---------- */
   .section {
     padding: 64px 0;
-    border-top: 1px solid var(--border);
-    position: relative;
+    border-top: 1px solid var(--line);
   }
+  .section:first-child { border-top: 0; }
   .section-head {
     display: grid;
     grid-template-columns: 1fr 2fr;
-    gap: 80px;
-    margin-bottom: 56px;
+    gap: 64px;
+    margin-bottom: 40px;
     align-items: end;
   }
   .section-label {
+    font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -400,144 +369,139 @@
     gap: 12px;
     align-items: center;
   }
-  .section-label .num {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .section-label::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-    margin-left: 12px;
-  }
+  .section-label .num { color: var(--accent); }
+  /* Material's page title: large and light. */
   .section-title {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: clamp(40px, 4.8vw, 72px);
-    line-height: 1;
+    font-weight: 300;
+    font-size: clamp(30px, 3.2vw, 40px);
+    line-height: 1.2;
     letter-spacing: -0.01em;
     margin: 0;
+    color: var(--text);
   }
   .section-title .accent { color: var(--accent); }
 
   /* ---------- Experience ---------- */
   .case {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 200px 1fr;
     gap: 48px;
-    padding: 32px 0;
-    border-top: 1px solid var(--border-soft);
-    position: relative;
-    transition: background 0.4s ease;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
   }
-  .case:hover {
-    background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
-  }
-  .case:hover .case-marker { color: var(--accent); }
-  .case:first-of-type { border-top: 1px solid var(--border); }
+  .case:first-of-type { border-top: 0; padding-top: 0; }
 
   .case-meta {
+    font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--text-muted);
-    line-height: 1.7;
+    line-height: 1.8;
   }
-  .case-marker {
-    color: var(--text-dim);
-    font-size: 10px;
-    margin-bottom: 8px;
-    transition: color 0.3s ease;
-  }
-  .case-meta .date { color: var(--warm); }
-  .case-meta .dur { color: var(--text-dim); margin-top: 4px; font-size: 10px; }
-  .case-meta .loc { color: var(--text-dim); font-size: 10px; margin-top: 8px; }
+  .case-marker { color: var(--text-dim); font-size: 10px; margin-bottom: 4px; }
+  .case-meta .date { color: var(--text); }
+  .case-meta .dur, .case-meta .loc { color: var(--text-muted); font-size: 10px; }
+
+  /* Winnow's feature badge. */
   .case-status {
     display: inline-block;
-    margin-top: 14px;
-    padding: 3px 8px;
-    border: 1px solid var(--border);
+    margin-top: 12px;
+    padding: 0 7px;
+    border: 1px solid var(--text-dim);
+    border-radius: 3px;
     font-size: 9px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     color: var(--text-muted);
   }
   .case-status.active {
     color: var(--accent);
     border-color: var(--accent);
-    background: var(--accent-soft);
   }
 
   .case-body h3 {
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: 32px;
-    line-height: 1.15;
-    margin: 0 0 4px;
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1.3;
+    margin: 0 0 2px;
     letter-spacing: -0.01em;
+    color: var(--text);
   }
   .case-body .org {
-    font-size: 12px;
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent);
-    margin-bottom: 18px;
-    display: block;
+    margin-bottom: 14px;
   }
   .case-body p {
     color: var(--text-muted);
-    margin: 0 0 14px;
-    max-width: 70ch;
-    font-size: 13px;
+    margin: 0 0 12px;
+    max-width: 68ch;
+    font-size: 15px;
   }
   .case-body ul {
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     padding: 0;
     list-style: none;
   }
   .case-body li {
     position: relative;
-    padding-left: 22px;
-    color: var(--warm);
-    margin-bottom: 8px;
-    font-size: 13px;
-    line-height: 1.6;
+    padding-left: 20px;
+    color: var(--text);
+    margin-bottom: 6px;
+    font-size: 15px;
+    max-width: 68ch;
   }
   .case-body li::before {
-    content: "└─";
+    content: "";
     position: absolute;
-    left: 0;
-    color: var(--text-dim);
+    left: 2px;
+    top: 0.72em;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--accent);
+    opacity: 0.8;
   }
 
-  /* ---------- Skills ---------- */
+  /* ---------- Skills ----------
+     Winnow's section cards: a thin border that turns gold on hover. */
   .skills-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
   .skill-cat {
-    border: 1px solid var(--border);
-    padding: 24px;
-    background: var(--panel);
-    position: relative;
-    transition: border-color 0.3s ease, transform 0.3s ease;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 18px 20px 20px;
+    background: var(--bg);
+    transition: border-color 250ms, box-shadow 250ms;
   }
   .skill-cat:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow);
   }
   .skill-cat-label {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 18px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
   }
-  .skill-cat-label .count { color: var(--text-dim); }
+  .skill-cat-label .count {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
   .skill-list {
     list-style: none;
     padding: 0;
@@ -546,228 +510,165 @@
     flex-wrap: wrap;
     gap: 6px;
   }
+  /* Material's inline code: a tinted chip in the mono face. */
   .skill-list li {
-    font-size: 12px;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    color: var(--warm);
-    transition: all 0.2s ease;
-  }
-  .skill-list li:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--panel);
+    color: var(--text);
   }
   .skill-list li.primary {
     background: var(--accent-soft);
-    border-color: var(--accent);
     color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
 
   /* ---------- Two Column (Edu + Certs) ---------- */
   .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 64px;
+    gap: 56px;
   }
+  .col-label { margin-bottom: 8px; }
   .stack-item {
-    padding: 24px 0;
-    border-top: 1px solid var(--border-soft);
+    display: block;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
   }
-  .stack-item:first-child { border-top: 1px solid var(--border); }
+  .col-label + .stack-item, .two-col > div > .stack-item:first-child { border-top: 0; }
   .stack-item h4 {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 22px;
-    margin: 0 0 4px;
-    line-height: 1.2;
+    font-weight: 700;
+    font-size: 17px;
+    margin: 0 0 2px;
+    line-height: 1.35;
+    color: var(--text);
+    transition: color 125ms;
   }
   .stack-item .sub {
+    font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-muted);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
-  .stack-item .desc { font-size: 12px; color: var(--text-muted); }
+  .stack-item .desc { font-size: 14px; color: var(--text-muted); }
   .stack-item .id {
     display: inline-block;
     margin-top: 8px;
-    font-size: 10px;
-    color: var(--text-dim);
-    letter-spacing: 0.08em;
-    padding: 2px 8px;
-    border: 1px solid var(--border-soft);
-  }
-  .stack-item .id.featured {
-    color: var(--accent);
-    border-color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: var(--panel);
   }
 
-  /* Clickable certification card variant */
+  /* A linked card: the title turns gold and the arrow nudges out, like
+     Winnow's "See it in action →". */
   a.stack-item {
-    display: block;
     color: inherit;
-    text-decoration: none;
     position: relative;
     padding-right: 36px;
-    transition: background 0.35s ease, padding-left 0.35s ease;
-  }
-  a.stack-item:hover {
-    background: linear-gradient(90deg, transparent, var(--accent-soft) 60%, transparent);
-    padding-left: 8px;
   }
   a.stack-item:hover h4 { color: var(--accent); }
-  a.stack-item:hover .id { border-color: var(--accent); color: var(--accent); }
   a.stack-item::after {
     content: "↗";
     position: absolute;
-    right: 8px;
-    top: 26px;
+    right: 6px;
+    top: 18px;
     color: var(--text-dim);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1;
-    transition: color 0.3s ease, transform 0.3s ease;
+    transition: color 125ms, transform 125ms;
   }
   a.stack-item:hover::after {
     color: var(--accent);
-    transform: translate(3px, -3px);
+    transform: translate(2px, -2px);
   }
   a.stack-item .verify-hint {
     display: inline-block;
     margin-top: 8px;
     margin-left: 6px;
-    font-size: 9px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    transition: color 0.3s ease;
-  }
-  a.stack-item:hover .verify-hint { color: var(--accent); }
-
-  /* ---------- Footer ---------- */
-  .foot {
-    border-top: 1px solid var(--border);
-    padding: 28px 0 40px;
-    margin-top: 32px;
-  }
-  .foot-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 48px;
-    align-items: end;
-  }
-  .foot-sign {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: clamp(40px, 5vw, 72px);
-    line-height: 0.95;
-    margin: 0;
-  }
-  .foot-sign .line2 { display: block; color: var(--accent); }
-  .foot-col h5 {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin: 0 0 12px;
-  }
-  .foot-col a, .foot-col p {
-    display: block;
     font-size: 13px;
-    color: var(--warm);
-    margin: 0 0 6px;
+    font-weight: 600;
+    color: var(--link);
   }
+  a.stack-item .sub + h4 + .desc + .verify-hint { margin-left: 0; }
 
+  /* ---------- Footer ----------
+     Material's footer: the darkest panel in both schemes. */
+  .foot {
+    background: var(--foot-bg);
+    color: rgba(227, 223, 210, 0.7);
+  }
   .foot-bar {
-    margin-top: 0;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-soft);
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 20px 40px;
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
-    letter-spacing: 0.12em;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--text-dim);
   }
-
-  /* ---------- Reveal Animation ---------- */
-  .reveal {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 1s ease, transform 1s ease;
-  }
-  .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* ---------- Cursor Blink ---------- */
-  .blink::after {
-    content: "▊";
-    color: var(--accent);
-    margin-left: 4px;
-    animation: blink 1s steps(2) infinite;
-  }
-  @keyframes blink {
-    0%, 50% { opacity: 1; }
-    50.01%, 100% { opacity: 0; }
-  }
+  .foot-bar span:nth-child(2) { color: var(--brand-gold); }
+  .foot-under { background: var(--foot-bg-2); height: 8px; }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
-    .wrap { padding: 0 24px; }
-    .topbar-inner { padding: 10px 24px; flex-wrap: wrap; gap: 10px; }
+    .wrap, .topbar-inner, .foot-bar { padding-left: 20px; padding-right: 20px; }
     .topbar .center { display: none; }
-    .hero { padding: 56px 0 40px; }
+    .hero .wrap { padding-top: 28px; padding-bottom: 44px; }
     .hero-grid { grid-template-columns: 1fr; gap: 40px; }
-    .hero-meta { grid-template-columns: repeat(2, 1fr); }
-    .section-head { grid-template-columns: 1fr; gap: 24px; }
-    .case { grid-template-columns: 1fr; gap: 16px; }
+    .hero-meta { grid-template-columns: repeat(2, 1fr); margin-bottom: 36px; }
+    .hero-title { font-size: 11px; letter-spacing: 0.18em; }
+    .section { padding: 48px 0; }
+    .section-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 28px; }
+    .case { grid-template-columns: 1fr; gap: 12px; }
     .skills-grid { grid-template-columns: 1fr; }
     .two-col { grid-template-columns: 1fr; gap: 32px; }
-    .foot-grid { grid-template-columns: 1fr; gap: 32px; }
-    .reg { display: none; }
   }
 
   @media (max-width: 540px) {
-    .hero-meta { grid-template-columns: 1fr 1fr; }
-    .hero-name { font-size: 64px; }
-    .case-file { padding: 18px; }
-    .case-file-row { grid-template-columns: 90px 1fr; }
+    .clock { display: none; }
+    .hero-name { font-size: 46px; }
+    .case-file { padding: 16px 18px 8px; }
+    .case-file-row { grid-template-columns: 84px 1fr; }
+    .foot-bar { flex-direction: column; gap: 4px; }
   }
 </style>
 </head>
 <body>
 
-<!-- Registration marks -->
-<span class="reg tl" aria-hidden="true"></span>
-<span class="reg tr" aria-hidden="true"></span>
-<span class="reg bl" aria-hidden="true"></span>
-<span class="reg br" aria-hidden="true"></span>
-
-<!-- Top Status Bar -->
+<!-- Header -->
 <header class="topbar">
   <div class="topbar-inner">
     <div class="left">
-      <span><span class="dot"></span>CASE FILE / JDO-001</span>
+      <span class="title"><span class="dot" aria-hidden="true"></span>CASE FILE / JDO-001</span>
     </div>
     <div class="center">DIGITAL FORENSICS &amp; INCIDENT RESPONSE</div>
     <div class="right">
       <button class="theme-toggle" id="themeToggle" type="button"
-        aria-label="Toggle light / dark theme" title="Toggle light / dark">
-        <span class="tt-icon" aria-hidden="true"></span><span class="tt-label"></span>
+        aria-label="Switch colour scheme" title="Switch colour scheme">
+        <!-- Material Design Icons (Apache 2.0), as on the Winnow site. -->
+        <svg class="tt-auto" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.3,16L13.6,14H10.4L9.7,16H7.8L11,7H13L16.2,16H14.3M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69M10.85,12.65H13.15L12,9L10.85,12.65Z"/></svg>
+        <svg class="tt-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z"/></svg>
+        <svg class="tt-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,18C11.11,18 10.26,17.8 9.5,17.45C11.56,16.5 13,14.42 13,12C13,9.58 11.56,7.5 9.5,6.55C10.26,6.2 11.11,6 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z"/></svg>
       </button>
       <span class="clock" id="clock">00:00:00 UTC</span>
     </div>
   </div>
 </header>
 
-<main class="wrap">
-
-  <!-- ===== HERO ===== -->
-  <section class="hero">
-    <div class="hero-meta reveal">
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-meta">
       <div><span>Subject</span><strong>Jacson Ott</strong></div>
       <div><span>Discipline</span><strong>DFIR · Automation</strong></div>
       <div><span>Origin</span><strong>Michigan</strong></div>
@@ -775,8 +676,8 @@
     </div>
 
     <div class="hero-grid">
-      <div class="reveal">
-        <h1 class="hero-name">Jacson<br>Ott<span class="ampersand">.</span></h1>
+      <div>
+        <h1 class="hero-name">Jacson Ott<span class="ampersand">.</span></h1>
         <div class="hero-title">
           <span class="role">Senior DFIR Consultant</span>
           <span class="at">@</span>
@@ -784,13 +685,17 @@
         </div>
         <p class="hero-bio">
           I work as a Senior DFIR Consultant at <em>Palo Alto Networks Unit 42</em>, dealing with ransomware,
-		  insider threats, extortion, and business email compromise — turning
-		  chaotic intrusions into structured timelines,
+          insider threats, extortion, and business email compromise — turning
+          chaotic intrusions into structured timelines,
           and writing the automation that gets the next responder there faster.
         </p>
+        <div class="hero-actions">
+          <a class="button primary" href="mailto:me@jacson.tech">Get in touch</a>
+          <a class="button" href="#experience">See my experience</a>
+        </div>
       </div>
 
-      <aside class="case-file reveal" aria-label="Profile summary">
+      <aside class="case-file" aria-label="Profile summary">
         <div class="case-file-header">
           <span class="id">// JDO-001</span>
           <span class="status">ACTIVE</span>
@@ -821,16 +726,19 @@
         </div>
       </aside>
     </div>
-  </section>
+  </div>
+</section>
+
+<main class="wrap">
 
   <!-- ===== EXPERIENCE ===== -->
-  <section class="section">
-    <header class="section-head reveal">
+  <section class="section" id="experience">
+    <header class="section-head">
       <div class="section-label"><span class="num">01</span> Engagement Log</div>
-      <h2 class="section-title">Roles <span class="accent">&amp;</span> experience<span class="blink"></span></h2>
+      <h2 class="section-title">Roles <span class="accent">&amp;</span> experience</h2>
     </header>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 009</div>
         <div class="date">MAY 2026 — PRESENT</div>
@@ -849,7 +757,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 008</div>
         <div class="date">NOV 2024 — APR 2026</div>
@@ -868,7 +776,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 007</div>
         <div class="date">AUG 2023 — NOV 2024</div>
@@ -886,7 +794,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 006</div>
         <div class="date">MAY 2023 — PRESENT</div>
@@ -902,12 +810,12 @@
           <li>Replaced legacy phone system with Teams Voice</li>
           <li>Deployed Unifi Access, Network, and Protect to production</li>
           <li>Migrated endpoint security to Microsoft Defender for Business</li>
-		  <li>Acted as Incident Commander for incident impacting business operations</li>
+      <li>Acted as Incident Commander for incident impacting business operations</li>
         </ul>
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 005</div>
         <div class="date">MAY 2022 — AUG 2022</div>
@@ -926,7 +834,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 004</div>
         <div class="date">MAY 2021 — DEC 2021</div>
@@ -945,7 +853,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 003</div>
         <div class="date">JUN 2020 — AUG 2020</div>
@@ -964,7 +872,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 002</div>
         <div class="date">MAY 2019 — AUG 2019</div>
@@ -984,7 +892,7 @@
       </div>
     </article>
 
-    <article class="case reveal">
+    <article class="case">
       <div class="case-meta">
         <div class="case-marker">— CASE 001</div>
         <div class="date">MAR 2019 — SEP 2019</div>
@@ -1001,13 +909,13 @@
 
   <!-- ===== SKILLS ===== -->
   <section class="section">
-    <header class="section-head reveal">
+    <header class="section-head">
       <div class="section-label"><span class="num">02</span> Toolkit</div>
       <h2 class="section-title">Skills <span class="accent">&amp;</span> instrumentation</h2>
     </header>
 
     <div class="skills-grid">
-      <div class="skill-cat reveal">
+      <div class="skill-cat">
         <div class="skill-cat-label"><span>// DFIR &amp; Threat Hunting</span><span class="count">07</span></div>
         <ul class="skill-list">
           <li class="primary">Incident Response</li>
@@ -1020,11 +928,11 @@
         </ul>
       </div>
 
-      <div class="skill-cat reveal">
+      <div class="skill-cat">
         <div class="skill-cat-label"><span>// Engineering &amp; Automation</span><span class="count">06</span></div>
         <ul class="skill-list">
           <li>Python</li>
-		  <li>Gemini</li>
+      <li>Gemini</li>
           <li>Splunk</li>
           <li>Terraform</li>
           <li>Puppet</li>
@@ -1033,7 +941,7 @@
         </ul>
       </div>
 
-      <div class="skill-cat reveal">
+      <div class="skill-cat">
         <div class="skill-cat-label"><span>// Security &amp; Governance</span><span class="count">05</span></div>
         <ul class="skill-list">
           <li>Firewall Configuration</li>
@@ -1047,14 +955,14 @@
 
   <!-- ===== EDUCATION + CERTIFICATIONS ===== -->
   <section class="section">
-    <header class="section-head reveal">
+    <header class="section-head">
       <div class="section-label"><span class="num">03</span> Credentials</div>
       <h2 class="section-title">Education <span class="accent">&amp;</span> certifications</h2>
     </header>
 
     <div class="two-col">
-      <div class="reveal">
-        <div class="section-label" style="margin-bottom:14px;">Education</div>
+      <div>
+        <div class="section-label col-label">Education</div>
         <div class="stack-item">
           <div class="sub">2022 — 2023</div>
           <h4>Master of Science, Cybersecurity</h4>
@@ -1067,20 +975,20 @@
         </div>
       </div>
 
-      <div class="reveal">
-        <div class="section-label" style="margin-bottom:14px;">Certifications</div>
+      <div>
+        <div class="section-label col-label">Certifications</div>
         <a class="stack-item" href="https://www.giac.org/certified-professional/Jacson-Ott/249950" target="_blank" rel="noopener noreferrer" aria-label="Verify GCFA certification on GIAC">
           <div class="sub">SANS / GIAC</div>
           <h4>GIAC Certified Forensic Analyst</h4>
           <div class="desc">GCFA — Advanced incident response &amp; digital forensics</div>
           <span class="verify-hint">Verify ↗</span>
         </a>
-		<a class="stack-item" href="https://www.giac.org/certified-professional/Jacson-Ott/249950" target="_blank" rel="noopener noreferrer" aria-label="Verify GCIH certification on GIAC">
-  		  <div class="sub">SANS / GIAC</div>
-  		  <h4>GIAC Certified Incident Handler</h4>
-  		  <div class="desc">GCIH — Incident handling &amp; attacker technique detection</div>
-  		  <span class="verify-hint">Verify ↗</span>
-		</a>
+    <a class="stack-item" href="https://www.giac.org/certified-professional/Jacson-Ott/249950" target="_blank" rel="noopener noreferrer" aria-label="Verify GCIH certification on GIAC">
+        <div class="sub">SANS / GIAC</div>
+        <h4>GIAC Certified Incident Handler</h4>
+        <div class="desc">GCIH — Incident handling &amp; attacker technique detection</div>
+        <span class="verify-hint">Verify ↗</span>
+    </a>
         <a class="stack-item" href="https://www.certmetrics.com/comptia/public/verification.aspx?code=S8DL65NM63Q11NC8&amp;lname=Ott" target="_blank" rel="noopener noreferrer" aria-label="Verify CompTIA Security+ certification">
           <div class="sub">CompTIA</div>
           <h4>Security+</h4>
@@ -1108,13 +1016,13 @@
 
   <!-- ===== INVOLVEMENT ===== -->
   <section class="section">
-    <header class="section-head reveal">
+    <header class="section-head">
       <div class="section-label"><span class="num">04</span> Off-Hours</div>
       <h2 class="section-title">Community <span class="accent">&amp;</span> tinkering</h2>
     </header>
 
     <div class="two-col">
-      <div class="reveal">
+      <div>
         <div class="stack-item">
           <div class="sub">Sep 2020 — 2022 · Houghton, MI</div>
           <h4>Networking &amp; Computing Student Association · President</h4>
@@ -1126,7 +1034,7 @@
           <div class="desc">Built CTF challenges. Top 10% National Cyber League competitor.</div>
         </div>
       </div>
-      <div class="reveal">
+      <div>
         <a class="stack-item" href="https://github.com/jacsonott/Winnow" target="_blank" rel="noopener noreferrer" aria-label="View Winnow on GitHub">
           <div class="sub">2026 — Present · Personal project</div>
           <h4>Winnow</h4>
@@ -1142,16 +1050,17 @@
     </div>
   </section>
 
-  <!-- ===== FOOTER / CONTACT ===== -->
-  <footer class="foot">
-    <div class="foot-bar">
-      <span>// END OF FILE</span>
-      <span>JACSON.TECH</span>
-      <span>v.<span id="year">2026</span></span>
-    </div>
-  </footer>
-
 </main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot">
+  <div class="foot-bar">
+    <span>// END OF FILE</span>
+    <span>JACSON.TECH</span>
+    <span>v.<span id="year">2026</span></span>
+  </div>
+  <div class="foot-under"></div>
+</footer>
 
 <script>
   // Live UTC clock
@@ -1164,47 +1073,47 @@
     if (el) el.textContent = `${h}:${m}:${s} UTC`;
   }
   updateClock();
+  setInterval(updateClock, 1000);
 
   // ---- Theme toggle -----------------------------------------------------
+  // Material's three-state palette toggle: system → light → dark → system.
   (function () {
+    var root = document.documentElement;
     var btn = document.getElementById('themeToggle');
-    var label = btn ? btn.querySelector('.tt-label') : null;
-    function paint() {
-      var t = document.documentElement.getAttribute('data-theme') || 'dark';
-      // The label names the mode you'd switch TO — a verb, like the rest
-      // of the bar's terse copy.
-      if (label) label.textContent = t === 'dark' ? 'Light' : 'Dark';
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+    var names = { auto: 'Following the system setting', light: 'Light mode', dark: 'Dark mode' };
+    var next = { auto: 'light', light: 'dark', dark: 'auto' };
+
+    function apply(pref) {
+      var t = pref === 'auto' ? ((mq && mq.matches) ? 'light' : 'dark') : pref;
+      root.setAttribute('data-theme', t);
+      root.setAttribute('data-theme-pref', pref);
+      if (btn) {
+        var label = names[pref] + ' — switch to ' + (next[pref] === 'auto' ? 'the system setting' : next[pref] + ' mode');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
     }
+
+    var pref = root.getAttribute('data-theme-pref') || 'auto';
+    apply(pref);
     if (btn) {
-      paint();
       btn.addEventListener('click', function () {
-        var next = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('theme', next); } catch (e) { /* private mode */ }
-        paint();
+        pref = next[pref] || 'auto';
+        try { localStorage.setItem('theme', pref); } catch (e) { /* private mode */ }
+        apply(pref);
       });
     }
+    if (mq) {
+      var onChange = function () { if (pref === 'auto') apply('auto'); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
   })();
-  setInterval(updateClock, 1000);
 
   // Year
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // Reveal on scroll
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add('in');
-        io.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-
-  document.querySelectorAll('.reveal').forEach((el, i) => {
-    el.style.transitionDelay = `${Math.min(i * 40, 400)}ms`;
-    io.observe(el);
-  });
 </script>
 
 </body>
